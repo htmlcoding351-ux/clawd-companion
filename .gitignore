@@ -1,0 +1,15 @@
+node_modules/
+dist/
+release/
+src-tauri/target*/
+src-tauri/gen/
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/www/
+android/app/src/main/res/drawable-nodpi/ic_foreground.png
+*.keystore
+*.jks
+.env*

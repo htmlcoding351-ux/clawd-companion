@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Clawd Companion</string>
+    <string name="overlay_channel">Karakter melayang</string>
+    <string name="overlay_title">%1$s sedang menemanimu</string>
+    <string name="overlay_text">Ketuk untuk membuka aplikasi.</string>
+    <string name="overlay_stop">Matikan</string>
+</resources>

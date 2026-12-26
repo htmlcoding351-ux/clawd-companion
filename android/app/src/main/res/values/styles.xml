@@ -1,0 +1,9 @@
+<resources>
+    <color name="ink">#1F2B2A</color>
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:colorAccent">#3557E0</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="27" xmlns:tools="http://schemas.android.com/tools">shortEdges</item>
+    </style>
+    <color name="icon_bg">#3B57D6</color>
+</resources>

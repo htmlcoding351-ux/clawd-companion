@@ -1,0 +1,92 @@
+package app.clawdcompanion
+
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.drawable.Icon
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.provider.Settings
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import org.json.JSONObject
+import java.util.Locale
+
+/** Satu karakter dalam jendela kecil di atas aplikasi lain. Tidak membaca layar; sentuhan di luar jendela diteruskan ke aplikasi di bawahnya. */
+class OverlayService : Service() {
+    companion object { @Volatile var running = false; var instance: OverlayService? = null; private const val STOP = "app.clawdcompanion.STOP"; private const val W = 170; private const val H = 150 }
+    private lateinit var wm: WindowManager
+    private var web: WebView? = null
+    private lateinit var lp: WindowManager.LayoutParams
+    private val d get() = resources.displayMetrics.density
+    private var shown = false; private var screenOn = true
+    private val screen = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { screenOn = i.action != Intent.ACTION_SCREEN_OFF; sync() } }
+
+    private val claude by lazy { ClaudeWatch(this) }
+    private val timer = Handler(Looper.getMainLooper())
+    private var watching = false; private var sent = false
+    private val poll = object : Runnable { override fun run() { val on = claude.open(); if (on != sent) { sent = on; web?.evaluateJavascript("window.__clawdPresence&&__clawdPresence(${if (on) "'app'" else "null"})", null) }; timer.postDelayed(this, 3000) } }
+    /** Pemeriksaan berjalan hanya bila dinyalakan pengguna dan karakter sedang tampil. */
+    private fun schedule(on: Boolean) { timer.removeCallbacks(poll); if (on) timer.post(poll) }
+
+    inner class Bridge {
+        @JavascriptInterface fun watchClaude(on: Boolean) { web?.post { watching = on; sent = false; claude.reset(); schedule(on && shown && screenOn) } }
+        @JavascriptInterface fun load(doc: String?): String? = Store.load(this@OverlayService, doc)
+        /** Overlay tidak menulis: aplikasi utama adalah satu-satunya penulis data. */
+        @JavascriptInterface fun save(doc: String?, json: String?) = Unit
+        @JavascriptInterface fun screen(): String { val (w, h) = size(); return "[${(w / d).toInt()},${(h / d).toInt()}]" }
+        @JavascriptInterface fun move(x: Int, y: Int) { web?.post { place(x, y) } }
+        @JavascriptInterface fun openApp() { web?.post { startActivity(Intent(this@OverlayService, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+    }
+    @Suppress("DEPRECATION")
+    private fun size(): Pair<Int, Int> = if (Build.VERSION.SDK_INT >= 30) { val m = wm.maximumWindowMetrics; val i = m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars()); m.bounds.width() to m.bounds.height() - i.bottom } else { val m = android.util.DisplayMetrics(); wm.defaultDisplay.getMetrics(m); m.widthPixels to m.heightPixels }
+    private fun place(x: Int, y: Int) { val v = web ?: return; lp.x = (x * d).toInt(); lp.y = (y * d).toInt(); if (v.isAttachedToWindow) wm.updateViewLayout(v, lp) }
+
+    override fun onBind(i: Intent?): IBinder? = null
+    override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
+        if (i?.action == STOP) { stopSelf(); return START_NOT_STICKY }
+        notification(); if (!Settings.canDrawOverlays(this)) { stopSelf(); return START_NOT_STICKY }
+        if (web == null) attach()
+        return START_NOT_STICKY
+    }
+    private fun notification() {
+        val nm = getSystemService(NotificationManager::class.java); nm.createNotificationChannel(NotificationChannel("overlay", getString(R.string.overlay_channel), NotificationManager.IMPORTANCE_LOW))
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val stop = PendingIntent.getService(this, 1, Intent(this, OverlayService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)
+        val n = Notification.Builder(this, "overlay").setSmallIcon(R.drawable.ic_stat).setContentTitle(getString(R.string.overlay_title, getString(R.string.app_name))).setContentText(getString(R.string.overlay_text)).setContentIntent(open).setOngoing(true)
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_stat), getString(R.string.overlay_stop), stop).build()).build()
+        if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(1, n)
+    }
+    @SuppressLint("ClickableViewAccessibility")
+    private fun attach() {
+        running = true; instance = this; wm = getSystemService(WindowManager::class.java)
+        lp = WindowManager.LayoutParams((W * d).toInt(), (H * d).toInt(), WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.START }
+        val drag = Drag { t, x, y -> web?.evaluateJavascript(String.format(Locale.US, "window.__clawdPointer&&__clawdPointer(%s,%.1f,%.1f)", JSONObject.quote(t), x, y), null) }
+        web = Web.create(this, "pet.html", Bridge(), ::stopSelf).apply {
+            setBackgroundColor(Color.TRANSPARENT); visibility = View.GONE
+            setOnTouchListener { _, e -> val x = e.rawX / d; val y = e.rawY / d; when (e.actionMasked) { MotionEvent.ACTION_DOWN -> drag.down(x, y); MotionEvent.ACTION_MOVE -> drag.move(x, y); MotionEvent.ACTION_UP -> drag.up(x, y); MotionEvent.ACTION_CANCEL -> drag.cancel() }; true }
+        }
+        wm.addView(web, lp); registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) })
+    }
+    /** Tampil hanya saat aplikasi utama tidak di depan dan layar menyala. */
+    fun show(on: Boolean) { shown = on; if (on) web?.evaluateJavascript("window.__clawdReload&&__clawdReload()", null); sync() }
+    private fun sync() { val v = web ?: return; val on = shown && screenOn; schedule(on && watching); v.visibility = if (on) View.VISIBLE else View.GONE; if (on) v.onResume() else v.onPause(); v.evaluateJavascript("window.__clawdPause&&__clawdPause(${!on})", null) }
+    override fun onDestroy() { schedule(false); running = false; instance = null; web?.let { unregisterReceiver(screen); wm.removeView(it); it.destroy() }; web = null; super.onDestroy() }
+}

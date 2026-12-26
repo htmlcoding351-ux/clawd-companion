@@ -14,4 +14,14 @@ class UnitTest {
         assertEquals("x", ClaudeWatch.latest("x", sequenceOf(2 to "a"))); assertNull(ClaudeWatch.latest(null, emptySequence()))
     }
     @Test fun hanyaAsetLokal() { assertTrue(Web.allowed("appassets.androidplatform.net")); assertFalse(Web.allowed("example.com")); assertFalse(Web.allowed(null)) }
+    @Test fun pengingatBaterai() {
+        val b = LowBattery(); val hits = (30 downTo 1).filter { b.check(it, false, 20) }; assertEquals(listOf(20, 10, 5), hits)
+        assertFalse(b.check(4, false, 20)); assertFalse(b.check(4, true, 20)); assertTrue(b.check(4, false, 20)); assertFalse(b.check(4, false, 20))
+        assertTrue(LowBattery().check(15, false, 20)); assertFalse(LowBattery().check(21, false, 20))
+    }
+    @Test fun hanyaChatWhatsApp() {
+        assertTrue(WaListener.isChat("com.whatsapp", true, "msg")); assertTrue(WaListener.isChat("com.whatsapp.w4b", true, null)); assertFalse(WaListener.isChat("com.bank", true, "msg")); assertFalse(WaListener.isChat(null, true, null))
+        assertFalse(WaListener.isChat("com.whatsapp", false, "msg")); assertFalse(WaListener.isChat("com.whatsapp", true, "call"))
+        assertEquals(0, WaListener.count(emptyList())); assertEquals(1, WaListener.count(listOf(true))); assertEquals(2, WaListener.count(listOf(true, false, false)))
+    }
 }

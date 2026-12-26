@@ -11,6 +11,7 @@ import { resolveBeat, SCENE, SCENES, type Beat, type SceneDef } from '../social/
 import { BEHAVIORS, SULK, type Behavior, type Step } from './ambient';
 import { canEnter, Cooldowns, mulberry, pick, PRIO, PriorityQueue, weighted, type Queued, type Rng, type State } from './fsm';
 import { personality } from './personality';
+import { phoneLine, type PhoneEvent, type PhoneState } from '../phone';
 
 interface Task extends Queued { state: State; tag: string; steps: Step[]; onEnd?: (ok: boolean) => void }
 export interface EngineEvents {
@@ -266,6 +267,11 @@ export class Engine {
     if (s !== 'idle' && this.actors[0] && this.time > this.statusSay) { this.statusSay = this.time + 10; const l = this.lead(); if (l && l.state !== 'DRAGGED') this.say(l, pick(this.r, SHOWS[s].say)); }
   }
   /** Claude dibuka/ditutup: sapa sekali (paling sering tiap 5 menit), lalu tidak mengejar kursor dan tidak ngambek selama Claude dipakai. */
+  /** Kabar ponsel disampaikan juga saat Focus Mode: ini pengingat yang diminta pengguna. */
+  phone(k: PhoneEvent, s: PhoneState) {
+    const l = this.lead(); if (!l || this.paused || this.held === l) return; const [a, e, say] = phoneLine(k, s);
+    this.push(l, PRIO.user, 'TALKING', 'phone', [{ a, e, say, ms: 4500 }]);
+  }
   setPresence(p: Presence) {
     if (!this.cfg.settings.detectClaude) p = null;
     if (p === this.presence) return;

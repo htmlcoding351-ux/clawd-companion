@@ -1,3 +1,4 @@
+import { parsePhone, PHONE_EVENTS, phoneLine } from '../src/core/phone';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ANIM, ANIMATIONS } from '../src/core/animation/animations';
@@ -105,4 +106,13 @@ describe('mengenali Claude', () => {
     said.length = 0; e.setPresence(null); e.setPresence('web'); expect(said).toHaveLength(1); e.setPresence(null); e.setPresence('web'); expect(said).toHaveLength(1);
     const c = structuredClone(e.cfg); c.settings.detectClaude = false; e.setConfig(c); expect(e.presence).toBe(null);
   });
+});
+
+describe('kabar ponsel', () => {
+  it('data rusak aman, kejadian tak dikenal dibuang', () => { for (const q of [null, '', '[', 'null', '{"pct":"x","wa":-4,"events":["rm"]}']) expect(parsePhone(q)).toMatchObject({ pct: null, wa: 0, events: [] }); expect(parsePhone('{"pct":18,"events":["wa","low"]}').events).toEqual(['low', 'wa']); });
+  it('mengingatkan mengecas juga saat Focus Mode', () => {
+    const said: string[] = [], e = make(2, (c) => { quietSocial(c); c.settings.focusMode = true; }, { say: (_: unknown, t: string) => { said.push(t); } }); run(e, 5); said.length = 0;
+    e.phone('low', parsePhone('{"pct":18}')); run(e, 1); expect(said).toEqual(['Baterai tinggal 18%. Cas HP dulu, yuk!']);
+  });
+  it('semua kabar memakai animasi dan ekspresi yang ada', () => { const s = parsePhone('{"pct":8,"wa":3}'); for (const k of PHONE_EVENTS) for (const q of [s, { ...s, pct: 50, name: 'Ibu' }]) { const [a, x] = phoneLine(k, q); expect(ANIM.has(a)).toBe(true); expect(EXPR.has(x)).toBe(true); } });
 });

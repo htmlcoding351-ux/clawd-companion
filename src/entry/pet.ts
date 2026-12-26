@@ -3,6 +3,7 @@ import '../styles/app.css';
 import { ANIM } from '../core/animation/animations';
 import { EXPR } from '../core/expression/expressions';
 import { Host } from '../app/host';
+import { battery, watchPhone } from '../app/phone';
 import { toPresence } from '../core/coding/status';
 import { localBus } from '../platform/platform';
 
@@ -38,14 +39,15 @@ void (async () => {
     return;
   }
   // Area gerak = layar perangkat (dp)
-  let sw = 360, sh = 640;
+  let sw = 360, sh = 640, tag = () => {};
   const area = () => { try { [sw, sh] = JSON.parse(N?.screen?.() ?? '[360,640]'); } catch { /* pakai ukuran terakhir */ } e.setAreas([{ x: 0, y: 0, w: sw, h: sh }]); }; area(); setInterval(area, 3000);
   host.stage.draw = (n, f) => {
-    draw(n, f);
+    draw(n, f); tag();
     if (e.actors.length > 1) send({ t: 'pose', l: e.actors.map((a) => ({ x: a.body.x, y: a.body.y, d: a.dir, a: a.anim.id, at: a.animT, e: a.expr.id, et: a.exprT, g: a.gaze, b: a.bubble?.text ?? '', k: !!a.bubble && e.time < a.bubble.talkUntil, air: a.body.air })) });
   };
   bc.onmessage = (v: MessageEvent<Msg>) => { const m = v.data; if (m.t === 'ptr') pointer(m.i, m.k, m.x, m.y); };
   window.__clawdPointer = (k, x, y) => pointer(0, k, x, y);
   window.__clawdPresence = (p) => e.setPresence(toPresence(p)); N?.watchClaude?.(host.cfg.settings.detectClaude); N?.count?.(e.actors.length);
-  window.__clawdPause = (p) => host.setHidden(p); host.setHidden(document.hidden);
+  const bt = battery(), P = host.cfg.settings.phone; bt.el.classList.add('pettag'); root.append(bt.el); tag = () => { const a = e.actors[0]; bt.el.style.top = `${(innerHeight || 170) - 12 - 40 * e.size - 22}px`; bt.el.style.visibility = !a || a.bubble ? 'hidden' : 'visible'; };
+  const pull = watchPhone(host, (s) => bt.set(s, P.battery, P.lowAt)); host.setHidden(document.hidden); pull();
 })();

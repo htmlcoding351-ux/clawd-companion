@@ -47,3 +47,7 @@ Satu jendela transparan menutupi seluruh desktop virtual, sehingga karakter bisa
 - Kegiatan: `src/core/social/scenes.ts`. Dialog: `src/core/conversation/dialogues.ts`.
 
 Tes menolak id ganda, rujukan yang tidak ada, animasi yang tidak pernah dipakai, dan gambar yang identik.
+
+## Kabar ponsel (Android)
+
+`Phone` (Kotlin) menampung baterai dan jumlah chat di memori. Halaman yang sedang tampil (ruang, karakter melayang, atau layar kunci) dipanggil lewat `__clawdPhone` lalu mengambil data dengan `Native.phone()`; kejadian dihapus setelah diambil supaya tidak diulang oleh jendela lain. `WaListener` membuang semua notifikasi selain WhatsApp sebelum menyentuh isinya. `LockActivity` dibuka `OverlayService` saat layar mati, memakai `setShowWhenLocked`, dan membuka kunci hanya lewat `requestDismissKeyguard`. Overlay biasa tidak bisa tampil di atas layar kunci, jadi activity dipakai.

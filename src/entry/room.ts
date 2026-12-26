@@ -1,6 +1,7 @@
 /** Android & web: ruang virtual + panel dalam satu halaman. */
 import '../styles/app.css';
 import { Host } from '../app/host';
+import { battery, watchPhone } from '../app/phone';
 import { localBus, platform } from '../platform/platform';
 import { Room } from '../stage/room';
 import { h } from '../ui/dom';
@@ -26,6 +27,6 @@ void (async () => {
   // Keluarkan: karakter pindah ke atas aplikasi lain; bila izin belum ada, lanjut otomatis setelah izin diberikan
   let wantOut = false; const out = () => { const N = window.Native; if (N?.overlayAllowed?.()) { wantOut = false; N.popOut?.(); } else { wantOut = true; N?.requestOverlay?.(); } }; outB.onclick = out;
   menuB.onclick = () => open(!!sheet.hidden); pauseB.onclick = () => host.setPaused(!host.paused); host.onState = (p) => { pauseB.textContent = p ? 'Lanjutkan' : 'Jeda'; };
-  window.__clawdPause = (p) => host.setHidden(p); window.__clawdResume = () => { if (wantOut) { if (window.Native?.overlayAllowed?.()) out(); wantOut = false; } if (!sheet.hidden) panel.rerender(); power(); }; window.__clawd = host; host.start();
+  window.__clawdPause = (p) => host.setHidden(p); const bt = battery(); root.append(bt.el); const pull = watchPhone(host, (s) => bt.set(s, host.cfg.settings.phone.battery, host.cfg.settings.phone.lowAt)); host.onConfig = () => pull(); window.__clawdResume = () => { if (wantOut) { if (window.Native?.overlayAllowed?.()) out(); wantOut = false; } if (!sheet.hidden) panel.rerender(); power(); }; window.__clawd = host; host.start(); pull();
   if (!host.cfg.settings.onboarded) { const tip = h('div', { class: 'tip', role: 'status' }, h('p', null, 'Ketuk untuk menyapa, geser untuk mengangkat, tekan lama untuk menu.'), h('button', { type: 'button', class: 'btn', onclick: () => { tip.remove(); host.edit((c) => { c.settings.onboarded = true; }); } }, 'Mengerti')); root.append(tip); }
 })();

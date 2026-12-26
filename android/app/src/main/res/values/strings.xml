@@ -3,5 +3,10 @@
     <string name="overlay_channel">Karakter melayang</string>
     <string name="overlay_title">%1$s sedang menemanimu</string>
     <string name="overlay_text">Ketuk untuk membuka aplikasi.</string>
+    <string name="overlay_battery">Baterai %1$d%%. Ketuk untuk membuka aplikasi.</string>
+    <string name="reminder_channel">Pengingat mengecas</string>
+    <string name="low_title">Baterai tinggal %1$d%%</string>
+    <string name="low_text">Clawd mengingatkan: cas HP dulu, yuk.</string>
+    <string name="wa_label">Clawd Companion: hitung chat WhatsApp</string>
     <string name="overlay_stop">Matikan</string>
 </resources>

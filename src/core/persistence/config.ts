@@ -24,6 +24,7 @@ export interface Settings {
   chat: { enabled: boolean; every: number }; social: boolean; collab: boolean;
   sound: { master: number; character: number; animation: number; coding: number; interaction: number; mute: boolean; quiet: boolean; maxPerMin: number };
   claudeCode: boolean; /** kenali saat Claude sedang dibuka (izin eksplisit) */ detectClaude: boolean; ai: { enabled: boolean; model: string };
+  /** Android: kabar ponsel */ phone: { battery: boolean; /** persen */ lowAt: number; whatsapp: boolean; waName: boolean; lock: boolean };
   favorites: string[]; onboarded: boolean;
 }
 export interface Config { v: 1; companions: CompanionCfg[]; settings: Settings }
@@ -47,7 +48,7 @@ export const defaultConfig = (): Config => ({
     size: 3, opacity: 1, onTop: true, clickThrough: false, fps: 60, reducedMotion: false, batterySaver: false, animSpeed: 1,
     focusMode: false, autoFocusFullscreen: true, cursorMode: 'roam', sulk: 'normal', maxActive: 4, chat: { enabled: true, every: 60 }, social: true, collab: true,
     sound: { master: 0.5, character: 0.8, animation: 0.5, coding: 0.7, interaction: 0.8, mute: false, quiet: false, maxPerMin: 40 },
-    claudeCode: false, detectClaude: false, ai: { enabled: false, model: 'claude-opus-5-6' }, favorites: [], onboarded: false,
+    claudeCode: false, detectClaude: false, ai: { enabled: false, model: 'claude-opus-5-6' }, phone: { battery: true, lowAt: 20, whatsapp: false, waName: false, lock: false }, favorites: [], onboarded: false,
   },
 });
 export const defaultRuntime = (): Runtime => ({ v: 1, relations: {}, caught: 0 });
@@ -73,7 +74,7 @@ export function sanitize(raw: unknown): Config {
       patience: num(c.patience, b.patience, 0, 1), voice: { pitch: num(v.pitch, b.voice.pitch, 0.5, 2), timbre: one(v.timbre, TIMBRES, b.voice.timbre), volume: num(v.volume, 1, 0, 1) }, active: bool(c.active, false),
     };
   });
-  const so = obj(s.sound), ch = obj(s.chat), ai = obj(s.ai), S = D.sound;
+  const so = obj(s.sound), ch = obj(s.chat), ai = obj(s.ai), ph = obj(s.phone), S = D.sound;
   const settings: Settings = {
     size: num(s.size, D.size, 1, 6), opacity: num(s.opacity, D.opacity, 0.2, 1), onTop: bool(s.onTop, D.onTop), clickThrough: bool(s.clickThrough, D.clickThrough),
     fps: one(s.fps, [60, 30, 15] as const, D.fps), reducedMotion: bool(s.reducedMotion, D.reducedMotion), batterySaver: bool(s.batterySaver, D.batterySaver), animSpeed: num(s.animSpeed, 1, 0.5, 2),
@@ -81,6 +82,7 @@ export function sanitize(raw: unknown): Config {
     maxActive: Math.round(num(s.maxActive, D.maxActive, 1, 6)), chat: { enabled: bool(ch.enabled, true), every: num(ch.every, D.chat.every, 15, 600) }, social: bool(s.social, true), collab: bool(s.collab, true),
     sound: { master: num(so.master, S.master, 0, 1), character: num(so.character, S.character, 0, 1), animation: num(so.animation, S.animation, 0, 1), coding: num(so.coding, S.coding, 0, 1), interaction: num(so.interaction, S.interaction, 0, 1), mute: bool(so.mute, false), quiet: bool(so.quiet, false), maxPerMin: Math.round(num(so.maxPerMin, S.maxPerMin, 0, 240)) },
     claudeCode: bool(s.claudeCode, false), detectClaude: bool(s.detectClaude, false), ai: { enabled: bool(ai.enabled, false), model: typeof ai.model === 'string' && /^[\w.@:-]{1,80}$/.test(ai.model) ? ai.model : D.ai.model },
+    phone: { battery: bool(ph.battery, true), lowAt: Math.round(num(ph.lowAt, 20, 10, 50)), whatsapp: bool(ph.whatsapp, false), waName: bool(ph.waName, false), lock: bool(ph.lock, false) },
     favorites: Array.isArray(s.favorites) ? s.favorites.filter((f): f is string => typeof f === 'string' && f.length < 60).slice(0, 300) : [], onboarded: bool(s.onboarded, false),
   };
   return { v: 1, companions, settings };

@@ -10,7 +10,7 @@ import type { Ctx, ViewFn } from './context';
 import { button, h, row, section, segmented, select, slider, toggle } from './dom';
 import { Preview } from './preview';
 
-export const VERSION = '1.2.0';
+export const VERSION = '1.3.0';
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const STAGE = ['', 'bosan', 'cemberut', 'ngambek', 'membuang muka', 'asyik sendiri'];
 const touchOnly = platform.kind === 'android';
@@ -115,11 +115,23 @@ function androidOverlay(x: Ctx) {
   if (!allowed) t.querySelector('input')!.disabled = true;
   return section('Karakter melayang', t, allowed ? null : h('p', { class: 'note' }, 'Perlu izin "Tampilkan di atas aplikasi lain" dari Android. ', button('Buka pengaturan izin', () => N.requestOverlay!())));
 }
+function phone(x: Ctx) {
+  const N = window.Native; if (!N?.phone) return null;
+  const P = x.cfg.settings.phone, up = (f: (p: Settings['phone']) => void, re = false) => x.edit((c) => f(c.settings.phone), re), can = !!N.notifAllowed?.(), over = !!N.overlayAllowed?.();
+  return section('Baterai, WhatsApp, dan layar kunci', h('p', { class: 'hint' }, 'Pengingat bekerja selama aplikasi ini terbuka atau karakter sedang dikeluarkan.'),
+    toggle('Tampilkan persentase baterai', P.battery, (v) => up((p) => { p.battery = v; }, true), 'Karakter juga mengingatkan untuk mengecas, lengkap dengan notifikasi.'),
+    P.battery ? slider('Ingatkan mengecas mulai', P.lowAt, [10, 50, 5], (v) => `${v}%`, (v) => up((p) => { p.lowAt = v; })) : null,
+    toggle('Beri tahu kalau ada WhatsApp', P.whatsapp, (v) => up((p) => { p.whatsapp = v; }, true), 'Yang dipakai hanya jumlah chat dari WhatsApp dan WhatsApp Business. Isi pesan tidak dibaca. Notifikasi aplikasi lain diabaikan.'),
+    P.whatsapp && !can ? h('p', { class: 'note' }, 'Perlu izin "Akses notifikasi" dari Android. Izin itu secara teknis mencakup semua notifikasi, jadi nyalakan hanya kalau kamu setuju. ', button('Buka pengaturan izin', () => N.requestNotif!()), ' Kalau tombolnya abu-abu, buka info aplikasi, ketuk titik tiga, lalu pilih "Izinkan setelan terbatas". ', button('Buka info aplikasi', () => N.appInfo!())) : null,
+    P.whatsapp ? toggle('Sebut nama pengirim', P.waName, (v) => up((p) => { p.waName = v; }), 'Nama terlihat di balon karakter saat HP terbuka, tidak di layar kunci.') : null,
+    toggle('Muncul di layar kunci', P.lock, (v) => up((p) => { p.lock = v; }, true), 'Saat layar mati, layar kunci bergambar karakter disiapkan di atas layar kunci bawaan. PIN, pola, dan sidik jari tetap dari HP-mu. Hanya bekerja selama karakter dikeluarkan.'),
+    P.lock && !over ? h('p', { class: 'note' }, 'Perlu izin "Tampilkan di atas aplikasi lain" dari Android. ', button('Buka pengaturan izin', () => N.requestOverlay!())) : null);
+}
 export const settings: ViewFn = (x) => {
   const S = x.cfg.settings, up = (f: (s: Settings) => void, re = false) => x.edit((c) => f(c.settings), re), area = h('textarea', { rows: 5, spellcheck: false, 'aria-label': 'Data pengaturan', placeholder: 'Tempel data yang pernah disalin di sini, lalu tekan Pulihkan.' });
   const desk = platform.kind === 'tauri' ? [toggle('Selalu di atas jendela lain', S.onTop, (v) => up((s) => { s.onTop = v; })), toggle('Klik menembus karakter', S.clickThrough, (v) => up((s) => { s.clickThrough = v; }), 'Karakter tidak bisa disentuh atau diseret. Matikan lagi dari ikon di system tray atau di sini.')] : [];
   return [slider('Ukuran karakter', S.size, [1, 6, 0.5], (v) => `${v}x`, (v) => up((s) => { s.size = v; })), slider('Opacity', S.opacity, [0.2, 1, 0.05], pct, (v) => up((s) => { s.opacity = v; })), ...desk,
-    segmented('Tingkat ngambek', SULK, S.sulk, (v) => up((s) => { s.sulk = v; })), h('p', { class: 'hint' }, 'Seberapa cepat mereka cari perhatian saat didiamkan. Selalu mati dalam Focus Mode dan Coding Mode.'), androidOverlay(x),
+    segmented('Tingkat ngambek', SULK, S.sulk, (v) => up((s) => { s.sulk = v; })), h('p', { class: 'hint' }, 'Seberapa cepat mereka cari perhatian saat didiamkan. Selalu mati dalam Focus Mode dan Coding Mode.'), androidOverlay(x), phone(x),
     section('Cadangkan dan pulihkan', h('p', { class: 'hint' }, 'Berisi karakter dan pengaturan. API key tidak ikut.'), area, h('div', { class: 'btns' }, button('Salin data', () => { area.value = JSON.stringify(x.cfg); void copy(x, area.value, area); }),
       button('Pulihkan', () => { try { const d = JSON.parse(area.value); if (!Array.isArray(d?.companions)) throw 0; const n = sanitize(d); x.edit((c) => Object.assign(c, n), true); x.toast('Data dipulihkan.'); } catch { x.toast('Data tidak dikenali. Pastikan seluruh teksnya tersalin.'); } }),
       button('Kembalikan semua ke awal', (e) => { const b = e.currentTarget as HTMLButtonElement; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tekan lagi untuk menghapus semua perubahan'; return; } x.edit((c) => Object.assign(c, defaultConfig()), true); x.toast('Semua kembali seperti awal.'); }, 'danger')))].filter((q): q is HTMLElement => !!q);
@@ -127,5 +139,5 @@ export const settings: ViewFn = (x) => {
 
 export const about: ViewFn = (x) => [h('div', { class: 'lcd dash' }, new Preview(x.who().look, 'wave', 'greeting', 'full').el, h('p', null, `Clawd Companion ${VERSION}`)),
   h('p', null, `${EXPRESSIONS.length} ekspresi, ${ANIMATIONS.length} animasi, ${Object.keys(SFX).length} efek suara, ${SCENES.length} kegiatan bersama. Semua gambar dan suara dibuat khusus untuk aplikasi ini.`),
-  section('Yang tidak dilakukan aplikasi ini', h('ul', null, ['Membaca ketikan keyboard atau merekam layar.', 'Menggerakkan, mengunci, atau menyembunyikan kursor.', 'Membuka file pribadi atau percakapan Claude.', 'Mengirim telemetri, atau menampilkan iklan.', 'Terhubung ke internet, kecuali obrolan AI yang kamu nyalakan sendiri.'].map((t) => h('li', null, t)))),
+  section('Yang tidak dilakukan aplikasi ini', h('ul', null, ['Membaca ketikan keyboard atau merekam layar.', 'Menggerakkan, mengunci, atau menyembunyikan kursor.', 'Membuka file pribadi, percakapan Claude, atau isi pesan WhatsApp.', 'Mengirim telemetri, atau menampilkan iklan.', 'Terhubung ke internet, kecuali obrolan AI yang kamu nyalakan sendiri.'].map((t) => h('li', null, t)))),
   section('Data', h('p', null, 'Karakter, pengaturan, dan hubungan disimpan hanya di perangkat ini.')), section('Lisensi', h('p', null, 'Kode dan aset: MIT. Font Jersey 15 dan Hanken Grotesk: SIL Open Font License 1.1. Proyek independen, tidak berafiliasi dengan Anthropic.'))];

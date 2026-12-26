@@ -1,6 +1,7 @@
 package app.clawdcompanion
 
 import android.annotation.SuppressLint
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -14,6 +15,7 @@ import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.Icon
+import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -37,8 +39,18 @@ class OverlayService : Service() {
     private val pets = mutableListOf<Pet>()
     private val web get() = pets.firstOrNull()?.web
     private val d get() = resources.displayMetrics.density
-    private var shown = false; private var screenOn = true
-    private val screen = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { screenOn = i.action != Intent.ACTION_SCREEN_OFF; sync() } }
+    private var shown = false; private var screenOn = true; private var locked = false
+    private val km by lazy { getSystemService(KeyguardManager::class.java) }
+    private val screen = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) {
+        screenOn = i.action != Intent.ACTION_SCREEN_OFF; locked = i.action != Intent.ACTION_USER_PRESENT && km.isKeyguardLocked
+        if (!screenOn) lockScreen(); sync()
+    } }
+    /** Disiapkan saat layar mati agar sudah ada ketika layar menyala. Tidak saat menelepon (layar mati karena sensor jarak). */
+    private fun lockScreen() {
+        if (!Phone.opts(this).lock || !Settings.canDrawOverlays(this) || getSystemService(AudioManager::class.java).mode != AudioManager.MODE_NORMAL) return
+        startActivity(Intent(this, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
+    }
+
 
     private val claude by lazy { ClaudeWatch(this) }
     private val timer = Handler(Looper.getMainLooper())
@@ -50,10 +62,11 @@ class OverlayService : Service() {
     /** Bridge berjalan di thread WebView; semua perubahan jendela dipindah ke thread utama. */
     inner class Bridge(private val i: Int) {
         @JavascriptInterface fun count(n: Int) { if (i == 0) timer.post { resize(n.coerceIn(1, MAX)) } }
-        @JavascriptInterface fun watchClaude(on: Boolean) { timer.post { watching = on; sent = false; claude.reset(); schedule(on && shown && screenOn) } }
+        @JavascriptInterface fun watchClaude(on: Boolean) { timer.post { watching = on; sent = false; claude.reset(); schedule(on && shown && screenOn && !locked) } }
         @JavascriptInterface fun load(doc: String?): String? = Store.load(this@OverlayService, doc)
         /** Overlay tidak menulis: aplikasi utama adalah satu-satunya penulis data. */
         @JavascriptInterface fun save(doc: String?, json: String?) = Unit
+        @JavascriptInterface fun phone(): String = Phone.pull(this@OverlayService)
         @JavascriptInterface fun screen(): String { val (w, h) = size(); return "[${(w / d).toInt()},${(h / d).toInt()}]" }
         @JavascriptInterface fun move(x: Int, y: Int) { timer.post { place(i, x, y) } }
         @JavascriptInterface fun openApp() { timer.post { startActivity(Intent(this@OverlayService, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
@@ -69,17 +82,19 @@ class OverlayService : Service() {
         if (pets.isEmpty()) attach()
         return START_NOT_STICKY
     }
+    private var noted = -1
     private fun notification() {
         val nm = getSystemService(NotificationManager::class.java); nm.createNotificationChannel(NotificationChannel("overlay", getString(R.string.overlay_channel), NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(this, 1, Intent(this, OverlayService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)
-        val n = Notification.Builder(this, "overlay").setSmallIcon(R.drawable.ic_stat).setContentTitle(getString(R.string.overlay_title, getString(R.string.app_name))).setContentText(getString(R.string.overlay_text)).setContentIntent(open).setOngoing(true)
+        val n = Notification.Builder(this, "overlay").setSmallIcon(R.drawable.ic_stat).setContentTitle(getString(R.string.overlay_title, getString(R.string.app_name))).setContentText(if (Phone.pct >= 0 && Phone.opts(this).battery) getString(R.string.overlay_battery, Phone.pct) else getString(R.string.overlay_text)).setOnlyAlertOnce(true).setContentIntent(open).setOngoing(true)
             .addAction(Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_stat), getString(R.string.overlay_stop), stop).build()).build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(1, n)
     }
     private fun attach() {
         running = true; instance = this; wm = getSystemService(WindowManager::class.java); shown = !MainActivity.visible
-        registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) })
+        registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_USER_PRESENT) })
+        Phone.attach(this, this) { web?.evaluateJavascript("window.__clawdPhone&&__clawdPhone()", null); if (noted != Phone.pct) { noted = Phone.pct; notification() } }
         resize(1)
     }
     private fun resize(n: Int) {
@@ -100,6 +115,6 @@ class OverlayService : Service() {
     }
     /** Tampil hanya saat aplikasi utama tidak di depan dan layar menyala. */
     fun show(on: Boolean) { val fresh = on && !shown; shown = on; if (fresh) pets.forEach { it.web.evaluateJavascript("window.__clawdReload&&__clawdReload()", null) }; sync() }
-    private fun sync() { val on = shown && screenOn; schedule(on && watching); pets.forEach { val v = it.web; v.visibility = if (on) View.VISIBLE else View.GONE; if (on) v.onResume() else v.onPause(); v.evaluateJavascript("window.__clawdPause&&__clawdPause(${!on})", null) } }
-    override fun onDestroy() { schedule(false); if (running) { running = false; unregisterReceiver(screen); pets.forEach(::remove); pets.clear() }; instance = null; super.onDestroy() }
+    private fun sync() { val on = shown && screenOn && !locked; schedule(on && watching); pets.forEach { val v = it.web; v.visibility = if (on) View.VISIBLE else View.GONE; if (on) v.onResume() else v.onPause(); v.evaluateJavascript("window.__clawdPause&&__clawdPause(${!on})", null) } }
+    override fun onDestroy() { schedule(false); if (running) { running = false; Phone.detach(this, this); unregisterReceiver(screen); pets.forEach(::remove); pets.clear() }; instance = null; super.onDestroy() }
 }

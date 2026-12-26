@@ -48,6 +48,7 @@ export class Host {
   flush() { void platform.save('runtime', this.engine.rel.rt); }
   private sync() { const run = !this.paused && !this.hidden; this.engine.paused = !run; if (run) this.stage.start(); else { this.stage.cancel(); this.stage.stop(); } }
   setPaused(on: boolean) { this.paused = on; this.sync(); this.onState?.(on); this.push(); }
+  get isHidden() { return this.hidden; }
   setHidden(on: boolean) { this.hidden = on; this.sync(); }
   start() { this.sync(); }
   private push() { this.bus.send('state', this.state()); }

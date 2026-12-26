@@ -31,6 +31,10 @@ class MainActivity : Activity() {
         @JavascriptInterface fun powerSave() = getSystemService(PowerManager::class.java).isPowerSaveMode
         @JavascriptInterface fun usageAllowed() = ClaudeWatch.allowed(this@MainActivity)
         @JavascriptInterface fun requestUsage() = runOnUiThread { try { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) } catch (_: ActivityNotFoundException) { } }
+        @JavascriptInterface fun phone(): String = Phone.pull(this@MainActivity)
+        @JavascriptInterface fun notifAllowed() = WaListener.allowed(this@MainActivity)
+        @JavascriptInterface fun requestNotif() = runOnUiThread { try { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } catch (_: ActivityNotFoundException) { } }
+        @JavascriptInterface fun appInfo() = runOnUiThread { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
         @JavascriptInterface fun requestOverlay() = runOnUiThread { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }
         @JavascriptInterface fun startOverlay() = runOnUiThread {
             if (Settings.canDrawOverlays(this@MainActivity)) {
@@ -57,6 +61,7 @@ class MainActivity : Activity() {
             if (Build.VERSION.SDK_INT >= 30) { val b = i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime()); v.setPadding(b.left, b.top, b.right, b.bottom); WindowInsets.CONSUMED } else i
         }
         setContentView(root)
+        Phone.attach(this, this) { web.evaluateJavascript("window.__clawdPhone&&__clawdPhone()", null) }
         if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(0) { back() }
     }
     private fun back() { if (web.canGoBack()) web.goBack() else moveTaskToBack(true) }
@@ -66,5 +71,5 @@ class MainActivity : Activity() {
     override fun onResume() { super.onResume(); visible = true; web.onResume(); web.evaluateJavascript("window.__clawdPause&&__clawdPause(false);window.__clawdResume&&__clawdResume()", null); OverlayService.instance?.show(false) }
     // Loop animasi dan timer berhenti saat aplikasi tidak terlihat; karakter melayang (bila aktif) mengambil alih.
     override fun onPause() { visible = false; web.evaluateJavascript("window.__clawdPause&&__clawdPause(true)", null); web.onPause(); OverlayService.instance?.show(true); super.onPause() }
-    override fun onDestroy() { (web.parent as? FrameLayout)?.removeView(web); web.destroy(); super.onDestroy() }
+    override fun onDestroy() { Phone.detach(this, this); (web.parent as? FrameLayout)?.removeView(web); web.destroy(); super.onDestroy() }
 }

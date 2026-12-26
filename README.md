@@ -12,6 +12,8 @@ Karakter pixel art yang hidup di desktop Windows dan di ponsel Android: berjalan
 
 ## Memakai
 
+Unduh dari halaman [Releases](https://github.com/htmlcoding351-ux/clawd-companion/releases).
+
 **Windows 10/11 x64.** Jalankan pemasang (tanpa hak admin) atau ekstrak ZIP portabel dan buka `clawd-companion.exe`; `WebView2Loader.dll` harus tetap di folder yang sama. Perlu Microsoft Edge WebView2 Runtime, yang sudah ada di Windows 11. EXE belum ditandatangani, jadi SmartScreen bisa menampilkan peringatan.
 
 - Klik: menyapa. Seret: mengangkat. Klik kanan: menu. Klik dua kali atau klik ikon tray: pengaturan.
@@ -56,6 +58,6 @@ Lihat [ARCHITECTURE.md](ARCHITECTURE.md), [BUILD_WINDOWS.md](BUILD_WINDOWS.md), 
 | Tampilan overlay di Windows | **Belum diuji.** WebView2 crash di Wine, begitu juga aplikasi Tauri kosong |
 | APK | 6 tes unit lulus, lint tanpa error; versi 1.0.0 terpasang dan terbuka di emulator Android 14 dan 15 |
 | Tampilan di Android | **Belum diuji.** WebView crash di emulator tanpa akselerasi, begitu juga halaman HTML sederhana |
-| GitHub Actions | **Belum pernah dijalankan** |
+| GitHub Actions | Semua tes dan build EXE serta APK berhasil (Windows, Ubuntu) |
 
 Proyek independen, tidak berafiliasi dengan Anthropic. Nama dan bentuk karakter utamanya mirip dengan maskot Claude Code; ganti dulu atau minta izin sebelum menyebarkannya ke publik.

@@ -20,7 +20,7 @@ keytool -genkeypair -v -keystore clawd.jks -alias clawd -keyalg RSA -keysize 409
 export CLAWD_KEYSTORE=$PWD/clawd.jks CLAWD_KEYSTORE_PASSWORD=... CLAWD_KEY_ALIAS=clawd CLAWD_KEY_PASSWORD=...
 ```
 
-Di GitHub Actions, isi secrets `CLAWD_KEYSTORE_BASE64`, `CLAWD_KEYSTORE_PASSWORD`, `CLAWD_KEY_ALIAS`, `CLAWD_KEY_PASSWORD`. Simpan kuncinya baik-baik dan jangan di-commit.
+Di GitHub Actions, isi secrets `CLAWD_KEYSTORE_BASE64`, `CLAWD_KEYSTORE_PASSWORD`, `CLAWD_KEY_ALIAS`, `CLAWD_KEY_PASSWORD`. Simpan kuncinya baik-baik dan jangan di-commit. Setelah keempatnya terisi, versi baru di `main` (nomor di `package.json`) otomatis terbit di halaman Releases.
 
 ## Izin
 

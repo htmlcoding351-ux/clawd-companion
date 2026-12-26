@@ -10,7 +10,7 @@ import type { Ctx, ViewFn } from './context';
 import { button, h, row, section, segmented, select, slider, toggle } from './dom';
 import { Preview } from './preview';
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const STAGE = ['', 'bosan', 'cemberut', 'ngambek', 'membuang muka', 'asyik sendiri'];
 const touchOnly = platform.kind === 'android';
@@ -111,7 +111,7 @@ export const performanceView: ViewFn = (x) => {
 const SULK: [SulkLevel, string][] = [['off', 'Off'], ['low', 'Low'], ['normal', 'Normal'], ['high', 'High'], ['dramatic', 'Dramatic']];
 function androidOverlay(x: Ctx) {
   const N = window.Native; if (!N?.startOverlay) return null;
-  const allowed = N.overlayAllowed?.(), t = toggle('Tampilkan karakter di atas aplikasi lain', !!N.overlayRunning?.(), (v) => { if (v) { N.startOverlay!(); x.toast('Karakter pertama muncul saat kamu keluar dari aplikasi ini.'); } else N.stopOverlay!(); }, 'Hanya satu karakter dalam jendela kecil. Aplikasi ini tidak membaca isi layarmu. Bisa dimatikan di sini atau dari notifikasinya.');
+  const allowed = N.overlayAllowed?.(), t = toggle('Tampilkan karakter di atas aplikasi lain', !!N.overlayRunning?.(), (v) => { if (v) { N.startOverlay!(); x.toast('Karakter muncul saat kamu keluar dari aplikasi ini.'); } else N.stopOverlay!(); }, 'Sampai 3 karakter aktif berjalan di atas aplikasi lain, sama seperti tombol Keluarkan di layar utama. Kotak kecil di sekitar tiap karakter ikut menangkap sentuhan. Aplikasi ini tidak membaca isi layarmu. Bisa dimatikan di sini atau dari notifikasinya.');
   if (!allowed) t.querySelector('input')!.disabled = true;
   return section('Karakter melayang', t, allowed ? null : h('p', { class: 'note' }, 'Perlu izin "Tampilkan di atas aplikasi lain" dari Android. ', button('Buka pengaturan izin', () => N.requestOverlay!())));
 }

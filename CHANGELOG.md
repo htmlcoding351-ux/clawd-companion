@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Android: tombol **Keluarkan** di layar utama. Sampai 3 karakter keluar dari aplikasi dan berjalan, mengobrol, serta bermain di atas aplikasi lain.
+- Android: karakter melayang langsung tampil bila layanan baru siap setelah aplikasi ditutup.
+
 ## 1.1.0
 
 - Opsional: mengenali saat Claude Desktop atau Claude web (Windows) dan aplikasi Claude (Android) sedang dibuka. Mati secara bawaan.

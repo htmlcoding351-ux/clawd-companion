@@ -17,7 +17,7 @@ Karakter pixel art yang hidup di desktop Windows dan di ponsel Android: berjalan
 - Klik: menyapa. Seret: mengangkat. Klik kanan: menu. Klik dua kali atau klik ikon tray: pengaturan.
 - Di luar badan karakter, klik selalu diteruskan ke aplikasi di belakangnya.
 
-**Android 8.0+.** Pasang APK, izinkan pemasangan dari sumber ini. Ketuk, geser, dan tekan lama karakter. Karakter melayang di atas aplikasi lain ada di Menu > Settings dan perlu izin khusus dari Android. Perlu Android System WebView versi 105 atau lebih baru.
+**Android 8.0+.** Pasang APK, izinkan pemasangan dari sumber ini. Ketuk, geser, dan tekan lama karakter. Tombol **Keluarkan** membuat sampai 3 karakter berjalan di atas aplikasi lain; Android akan meminta izin khusus untuk itu. Perlu Android System WebView versi 105 atau lebih baru.
 
 ## Claude Code dan AI (opsional, mati secara bawaan)
 
@@ -43,12 +43,12 @@ npm run assets       # ekspor ulang aset PNG/WAV dari definisi sumber
 
 Lihat [ARCHITECTURE.md](ARCHITECTURE.md), [BUILD_WINDOWS.md](BUILD_WINDOWS.md), [BUILD_ANDROID.md](BUILD_ANDROID.md), [CHANGELOG.md](CHANGELOG.md).
 
-## Status pengujian 1.1.0
+## Status pengujian 1.2.0
 
 | Bagian | Hasil |
 |---|---|
 | Engine, data, simulasi perilaku | 86 tes lulus |
-| Antarmuka lengkap di Chromium | 17 tes lulus, 60 FPS aktif dan 15 FPS saat tidur |
+| Antarmuka lengkap di Chromium | 19 tes lulus, 60 FPS aktif dan 15 FPS saat tidur |
 | Shell Rust | 10 tes lulus; overlay, seret, panel, dan hook dicoba di Linux |
 | Pemasang dan hook Windows | Dicoba di Wine (pasang, hook, copot) |
 | Deteksi Claude di Windows | Dicoba di Wine dengan jendela tiruan; belum dengan Claude asli |

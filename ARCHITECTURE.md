@@ -38,7 +38,7 @@ Satu jendela transparan menutupi seluruh desktop virtual, sehingga karakter bisa
 
 ## Android
 
-`MainActivity` memuat `index.html` dari dalam APK lewat `WebViewAssetLoader`; navigasi keluar ditolak. `OverlayService` memuat `pet.html` di jendela kecil yang digeser `WindowManager`. Overlay hanya membaca data, dan berhenti saat layar mati atau aplikasi dibuka.
+`MainActivity` memuat `index.html` dari dalam APK lewat `WebViewAssetLoader`; navigasi keluar ditolak. `OverlayService` membuat satu jendela kecil per karakter (paling banyak 3) yang memuat `pet.html?i=N` dan digeser `WindowManager`. Jendela 0 menjalankan engine dan mengirim pose lewat `BroadcastChannel`; jendela lain hanya menggambar dan meneruskan sentuhan. Satu jendela layar penuh tidak dipakai karena Android memblokir sentuhan yang menembusnya. Overlay hanya membaca data, dan berhenti saat layar mati atau aplikasi dibuka.
 
 ## Menambah isi
 

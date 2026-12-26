@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -18,7 +19,7 @@ import android.widget.FrameLayout
 /** Ruang virtual. Semua karakter dan panel pengaturan berjalan di WebView dari aset lokal. */
 class MainActivity : Activity() {
     private lateinit var web: WebView
-    private companion object { var lastGone = 0L }
+    companion object { private var lastGone = 0L; private const val OUT = 2; @Volatile var visible = false }
     /** Muat ulang sekali; kalau mati lagi dalam 2 menit, tutup daripada berputar tanpa henti. */
     private fun rendererGone() { val now = SystemClock.elapsedRealtime(); val again = lastGone != 0L && now - lastGone < 120_000; lastGone = now; if (again) finish() else recreate() }
 
@@ -35,6 +36,13 @@ class MainActivity : Activity() {
             if (Settings.canDrawOverlays(this@MainActivity)) {
                 if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
                 startForegroundService(Intent(this@MainActivity, OverlayService::class.java))
+            }
+        }
+        /** Karakter keluar dari aplikasi: nyalakan overlay, lalu aplikasi pindah ke belakang. */
+        @JavascriptInterface fun popOut() = runOnUiThread {
+            if (Settings.canDrawOverlays(this@MainActivity)) {
+                startForegroundService(Intent(this@MainActivity, OverlayService::class.java))
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), OUT) else moveTaskToBack(true)
             }
         }
         @JavascriptInterface fun stopOverlay() = runOnUiThread { stopService(Intent(this@MainActivity, OverlayService::class.java)) }
@@ -54,8 +62,9 @@ class MainActivity : Activity() {
     private fun back() { if (web.canGoBack()) web.goBack() else moveTaskToBack(true) }
     @Deprecated("Untuk Android 12 ke bawah") override fun onBackPressed() = back()
 
-    override fun onResume() { super.onResume(); web.onResume(); web.evaluateJavascript("window.__clawdPause&&__clawdPause(false);window.__clawdResume&&__clawdResume()", null); OverlayService.instance?.show(false) }
+    override fun onRequestPermissionsResult(code: Int, p: Array<out String>, r: IntArray) { super.onRequestPermissionsResult(code, p, r); if (code == OUT) moveTaskToBack(true) }
+    override fun onResume() { super.onResume(); visible = true; web.onResume(); web.evaluateJavascript("window.__clawdPause&&__clawdPause(false);window.__clawdResume&&__clawdResume()", null); OverlayService.instance?.show(false) }
     // Loop animasi dan timer berhenti saat aplikasi tidak terlihat; karakter melayang (bila aktif) mengambil alih.
-    override fun onPause() { web.evaluateJavascript("window.__clawdPause&&__clawdPause(true)", null); web.onPause(); OverlayService.instance?.show(true); super.onPause() }
+    override fun onPause() { visible = false; web.evaluateJavascript("window.__clawdPause&&__clawdPause(true)", null); web.onPause(); OverlayService.instance?.show(true); super.onPause() }
     override fun onDestroy() { (web.parent as? FrameLayout)?.removeView(web); web.destroy(); super.onDestroy() }
 }

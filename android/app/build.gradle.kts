@@ -6,7 +6,7 @@ val ks: String? = System.getenv("CLAWD_KEYSTORE")
 android {
     namespace = "app.clawdcompanion"
     compileSdk = 35
-    defaultConfig { applicationId = "app.clawdcompanion"; minSdk = 26; targetSdk = 35; versionCode = 2; versionName = "1.1.0" }
+    defaultConfig { applicationId = "app.clawdcompanion"; minSdk = 26; targetSdk = 35; versionCode = 3; versionName = "1.2.0" }
     signingConfigs { if (ks != null) create("release") { storeFile = file(ks); storePassword = System.getenv("CLAWD_KEYSTORE_PASSWORD"); keyAlias = System.getenv("CLAWD_KEY_ALIAS"); keyPassword = System.getenv("CLAWD_KEY_PASSWORD") } }
     buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"); signingConfig = signingConfigs.getByName(if (ks != null) "release" else "debug") } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }

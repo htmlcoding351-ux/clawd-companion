@@ -15,7 +15,8 @@ export interface NativeBridge {
   load(doc: string): string | null; save(doc: string, json: string): void;
   overlayAllowed?(): boolean; overlayRunning?(): boolean; requestOverlay?(): void; startOverlay?(): void; stopOverlay?(): void;
   powerSave?(): boolean; usageAllowed?(): boolean; requestUsage?(): void; /** hanya di overlay */ watchClaude?(on: boolean): void;
-  move?(x: number, y: number): void; screen?(): string; openApp?(): void;
+  /** keluar dari aplikasi: nyalakan karakter melayang lalu pindah ke layar utama */ popOut?(): void;
+  /** jumlah jendela karakter (overlay) */ count?(n: number): void; move?(x: number, y: number): void; screen?(): string; openApp?(): void;
 }
 declare global { interface Window { Native?: NativeBridge; __TAURI_INTERNALS__?: unknown; __clawd?: unknown; __clawdReload?: () => void; __clawdResume?: () => void; __clawdPresence?: (p: string | null) => void; __clawdPause?: (p: boolean) => void; __clawdPointer?: (t: string, x: number, y: number) => void } }
 

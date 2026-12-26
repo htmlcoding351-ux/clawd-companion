@@ -8,7 +8,7 @@ import { PetMenu } from '../ui/menu';
 import { mountPanel } from '../ui/panel';
 
 const root = document.getElementById('app')!, stage = h('div', { id: 'stage' }), sheet = h('div', { id: 'sheet', hidden: true, role: 'dialog', 'aria-label': 'Menu Clawd Companion' }); root.append(stage);
-const pauseB = h('button', { type: 'button', class: 'btn' }, 'Jeda'), menuB = h('button', { type: 'button', class: 'btn main' }, 'Menu'), dock = h('div', { class: 'dock' }, pauseB, menuB); root.append(dock, sheet);
+const pauseB = h('button', { type: 'button', class: 'btn' }, 'Jeda'), outB = h('button', { type: 'button', class: 'btn' }, 'Keluarkan'), menuB = h('button', { type: 'button', class: 'btn main' }, 'Menu'), dock = h('div', { class: 'dock' }, window.Native?.popOut ? outB : null, pauseB, menuB); root.append(dock, sheet);
 const bus = localBus(), room = new Room(stage);
 void (async () => {
   const layer = h('div', { class: 'layer' }); stage.append(layer); let menu: PetMenu;
@@ -23,7 +23,9 @@ void (async () => {
   new ResizeObserver(layout).observe(stage); setInterval(layout, 60_000); layout();
   // hemat baterai sistem dibaca tanpa mengubah pengaturan pengguna
   const power = () => { const p = window.Native?.powerSave?.(); if (p && !host.cfg.settings.batterySaver) host.edit((c) => { c.settings.batterySaver = true; }); }; power();
+  // Keluarkan: karakter pindah ke atas aplikasi lain; bila izin belum ada, lanjut otomatis setelah izin diberikan
+  let wantOut = false; const out = () => { const N = window.Native; if (N?.overlayAllowed?.()) { wantOut = false; N.popOut?.(); } else { wantOut = true; N?.requestOverlay?.(); } }; outB.onclick = out;
   menuB.onclick = () => open(!!sheet.hidden); pauseB.onclick = () => host.setPaused(!host.paused); host.onState = (p) => { pauseB.textContent = p ? 'Lanjutkan' : 'Jeda'; };
-  window.__clawdPause = (p) => host.setHidden(p); window.__clawdResume = () => { if (!sheet.hidden) panel.rerender(); power(); }; window.__clawd = host; host.start();
+  window.__clawdPause = (p) => host.setHidden(p); window.__clawdResume = () => { if (wantOut) { if (window.Native?.overlayAllowed?.()) out(); wantOut = false; } if (!sheet.hidden) panel.rerender(); power(); }; window.__clawd = host; host.start();
   if (!host.cfg.settings.onboarded) { const tip = h('div', { class: 'tip', role: 'status' }, h('p', null, 'Ketuk untuk menyapa, geser untuk mengangkat, tekan lama untuk menu.'), h('button', { type: 'button', class: 'btn', onclick: () => { tip.remove(); host.edit((c) => { c.settings.onboarded = true; }); } }, 'Mengerti')); root.append(tip); }
 })();

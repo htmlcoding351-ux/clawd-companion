@@ -30,3 +30,7 @@ Di GitHub Actions, isi secrets `CLAWD_KEYSTORE_BASE64`, `CLAWD_KEYSTORE_PASSWORD
 | FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE, POST_NOTIFICATIONS | Notifikasi karakter melayang dengan tombol Matikan |
 | PACKAGE_USAGE_STATS | Opsional, mengenali aplikasi Claude; diberikan manual oleh pengguna |
 | INTERNET | Hanya obrolan AI opsional |
+
+## Build dengan kabar WhatsApp
+
+`gradle -Pwa assembleRelease` menambahkan `WaListener` dan izin Akses notifikasi. Play Protect memblokir APK seperti ini bila dipasang dari browser, chat, atau pengelola file, jadi build ini hanya untuk pengembangan lewat `adb install`.

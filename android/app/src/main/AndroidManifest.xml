@@ -15,10 +15,6 @@
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>
         <activity android:name=".LockActivity" android:exported="false" android:launchMode="singleTask" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@style/Lock" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|density|uiMode" />
-        <!-- Opsional: aktif hanya bila pengguna memberi izin Akses notifikasi. Hanya WhatsApp yang dihitung. -->
-        <service android:name=".WaListener" android:exported="false" android:label="@string/wa_label" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
-        </service>
         <service android:name=".OverlayService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Menampilkan karakter virtual di atas aplikasi lain atas permintaan pengguna" />
         </service>

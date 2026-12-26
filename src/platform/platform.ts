@@ -17,7 +17,7 @@ export interface NativeBridge {
   powerSave?(): boolean; usageAllowed?(): boolean; requestUsage?(): void; /** hanya di overlay */ watchClaude?(on: boolean): void;
   /** keluar dari aplikasi: nyalakan karakter melayang lalu pindah ke layar utama */ popOut?(): void;
   /** jumlah jendela karakter (overlay) */ count?(n: number): void; move?(x: number, y: number): void; screen?(): string; openApp?(): void;
-  /** kabar ponsel (JSON, lihat core/phone.ts); kejadian dihapus setelah diambil */ phone?(): string; notifAllowed?(): boolean; requestNotif?(): void; appInfo?(): void;
+  /** kabar ponsel (JSON, lihat core/phone.ts); kejadian dihapus setelah diambil */ phone?(): string; /** APK ini membawa fitur WhatsApp */ waSupported?(): boolean; notifAllowed?(): boolean; requestNotif?(): void; appInfo?(): void;
   /** hanya di layar kunci */ unlock?(): void; close?(): void;
 }
 declare global { interface Window { Native?: NativeBridge; __TAURI_INTERNALS__?: unknown; __clawd?: unknown; __clawdReload?: () => void; __clawdResume?: () => void; __clawdPhone?: () => void; __clawdPresence?: (p: string | null) => void; __clawdPause?: (p: boolean) => void; __clawdPointer?: (t: string, x: number, y: number) => void } }

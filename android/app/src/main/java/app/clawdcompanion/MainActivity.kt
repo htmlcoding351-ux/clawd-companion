@@ -32,6 +32,8 @@ class MainActivity : Activity() {
         @JavascriptInterface fun usageAllowed() = ClaudeWatch.allowed(this@MainActivity)
         @JavascriptInterface fun requestUsage() = runOnUiThread { try { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) } catch (_: ActivityNotFoundException) { } }
         @JavascriptInterface fun phone(): String = Phone.pull(this@MainActivity)
+        /** false pada APK biasa, yang tidak membawa WaListener di manifest */
+        @JavascriptInterface fun waSupported() = packageManager.queryIntentServices(Intent("android.service.notification.NotificationListenerService").setPackage(packageName), 0).isNotEmpty()
         @JavascriptInterface fun notifAllowed() = WaListener.allowed(this@MainActivity)
         @JavascriptInterface fun requestNotif() = runOnUiThread { try { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } catch (_: ActivityNotFoundException) { } }
         @JavascriptInterface fun appInfo() = runOnUiThread { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }

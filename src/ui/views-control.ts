@@ -10,7 +10,7 @@ import type { Ctx, ViewFn } from './context';
 import { button, h, row, section, segmented, select, slider, toggle } from './dom';
 import { Preview } from './preview';
 
-export const VERSION = '1.3.0';
+export const VERSION = '1.3.1';
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const STAGE = ['', 'bosan', 'cemberut', 'ngambek', 'membuang muka', 'asyik sendiri'];
 const touchOnly = platform.kind === 'android';
@@ -117,13 +117,13 @@ function androidOverlay(x: Ctx) {
 }
 function phone(x: Ctx) {
   const N = window.Native; if (!N?.phone) return null;
-  const P = x.cfg.settings.phone, up = (f: (p: Settings['phone']) => void, re = false) => x.edit((c) => f(c.settings.phone), re), can = !!N.notifAllowed?.(), over = !!N.overlayAllowed?.();
-  return section('Baterai, WhatsApp, dan layar kunci', h('p', { class: 'hint' }, 'Pengingat bekerja selama aplikasi ini terbuka atau karakter sedang dikeluarkan.'),
+  const P = x.cfg.settings.phone, up = (f: (p: Settings['phone']) => void, re = false) => x.edit((c) => f(c.settings.phone), re), wa = !!N.waSupported?.(), can = !!N.notifAllowed?.(), over = !!N.overlayAllowed?.();
+  return section(wa ? 'Baterai, WhatsApp, dan layar kunci' : 'Baterai dan layar kunci', h('p', { class: 'hint' }, 'Pengingat bekerja selama aplikasi ini terbuka atau karakter sedang dikeluarkan.'),
     toggle('Tampilkan persentase baterai', P.battery, (v) => up((p) => { p.battery = v; }, true), 'Karakter juga mengingatkan untuk mengecas, lengkap dengan notifikasi.'),
     P.battery ? slider('Ingatkan mengecas mulai', P.lowAt, [10, 50, 5], (v) => `${v}%`, (v) => up((p) => { p.lowAt = v; })) : null,
-    toggle('Beri tahu kalau ada WhatsApp', P.whatsapp, (v) => up((p) => { p.whatsapp = v; }, true), 'Yang dipakai hanya jumlah chat dari WhatsApp dan WhatsApp Business. Isi pesan tidak dibaca. Notifikasi aplikasi lain diabaikan.'),
-    P.whatsapp && !can ? h('p', { class: 'note' }, 'Perlu izin "Akses notifikasi" dari Android. Izin itu secara teknis mencakup semua notifikasi, jadi nyalakan hanya kalau kamu setuju. ', button('Buka pengaturan izin', () => N.requestNotif!()), ' Kalau tombolnya abu-abu, buka info aplikasi, ketuk titik tiga, lalu pilih "Izinkan setelan terbatas". ', button('Buka info aplikasi', () => N.appInfo!())) : null,
-    P.whatsapp ? toggle('Sebut nama pengirim', P.waName, (v) => up((p) => { p.waName = v; }), 'Nama terlihat di balon karakter saat HP terbuka, tidak di layar kunci.') : null,
+    !wa ? null : toggle('Beri tahu kalau ada WhatsApp', P.whatsapp, (v) => up((p) => { p.whatsapp = v; }, true), 'Yang dipakai hanya jumlah chat dari WhatsApp dan WhatsApp Business. Isi pesan tidak dibaca. Notifikasi aplikasi lain diabaikan.'),
+    wa && P.whatsapp && !can ? h('p', { class: 'note' }, 'Perlu izin "Akses notifikasi" dari Android. Izin itu secara teknis mencakup semua notifikasi, jadi nyalakan hanya kalau kamu setuju. ', button('Buka pengaturan izin', () => N.requestNotif!()), ' Kalau tombolnya abu-abu, buka info aplikasi, ketuk titik tiga, lalu pilih "Izinkan setelan terbatas". ', button('Buka info aplikasi', () => N.appInfo!())) : null,
+    wa && P.whatsapp ? toggle('Sebut nama pengirim', P.waName, (v) => up((p) => { p.waName = v; }), 'Nama terlihat di balon karakter saat HP terbuka, tidak di layar kunci.') : null,
     toggle('Muncul di layar kunci', P.lock, (v) => up((p) => { p.lock = v; }, true), 'Saat layar mati, layar kunci bergambar karakter disiapkan di atas layar kunci bawaan. PIN, pola, dan sidik jari tetap dari HP-mu. Hanya bekerja selama karakter dikeluarkan.'),
     P.lock && !over ? h('p', { class: 'note' }, 'Perlu izin "Tampilkan di atas aplikasi lain" dari Android. ', button('Buka pengaturan izin', () => N.requestOverlay!())) : null);
 }

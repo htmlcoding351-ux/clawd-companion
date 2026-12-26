@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- Android: APK biasa tidak lagi meminta Akses notifikasi, karena Play Protect memblokir pemasangannya. Kabar WhatsApp dipindah ke build khusus (`-Pwa`).
+
 ## 1.3.0
 
 - Android: persentase baterai di ruang utama, di atas karakter, dan di notifikasi. Karakter mengingatkan mengecas mulai 20% (bisa diatur 10 sampai 50%), lalu lagi di 10% dan 5%.

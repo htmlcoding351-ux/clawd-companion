@@ -35,7 +35,7 @@ Section
   CreateShortcut "$SMPROGRAMS\Clawd Companion.lnk" "$INSTDIR\clawd-companion.exe"
   WriteRegStr HKCU "Software\${ID}" "Dir" "$INSTDIR"
   WriteRegStr HKCU "${UNKEY}" "DisplayName" "Clawd Companion"
-  WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "1.3.0"
+  WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "1.3.1"
   WriteRegStr HKCU "${UNKEY}" "DisplayIcon" "$INSTDIR\clawd-companion.exe"
   WriteRegStr HKCU "${UNKEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
   WriteRegDWORD HKCU "${UNKEY}" "NoModify" 1

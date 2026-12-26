@@ -33,7 +33,7 @@ Unduh dari halaman [Releases](https://github.com/htmlcoding351-ux/clawd-companio
 Ada di Menu > Settings, bekerja selama aplikasi terbuka atau karakter dikeluarkan.
 
 - **Baterai:** persentase dan pengingat mengecas. Tidak perlu izin tambahan.
-- **WhatsApp (bawaan mati):** perlu izin Akses notifikasi. Hanya jumlah chat WhatsApp dan WhatsApp Business yang dipakai. Isi pesan tidak dibaca. Nama pengirim hanya dibaca bila "Sebut nama pengirim" dinyalakan, dan tidak pernah muncul di layar kunci. Tidak ada yang disimpan atau dikirim.
+- **WhatsApp (hanya build khusus, lihat BUILD_ANDROID.md; bawaan mati):** perlu izin Akses notifikasi. Hanya jumlah chat WhatsApp dan WhatsApp Business yang dipakai. Isi pesan tidak dibaca. Nama pengirim hanya dibaca bila "Sebut nama pengirim" dinyalakan, dan tidak pernah muncul di layar kunci. Tidak ada yang disimpan atau dikirim.
 - **Layar kunci (bawaan mati):** halaman karakter tampil di atas layar kunci bawaan. Membuka HP tetap lewat PIN, pola, atau sidik jari sistem. Tombol kembali menampilkan layar kunci biasa.
 
 ## Privasi
@@ -53,12 +53,12 @@ npm run assets       # ekspor ulang aset PNG/WAV dari definisi sumber
 
 Lihat [ARCHITECTURE.md](ARCHITECTURE.md), [BUILD_WINDOWS.md](BUILD_WINDOWS.md), [BUILD_ANDROID.md](BUILD_ANDROID.md), [CHANGELOG.md](CHANGELOG.md).
 
-## Status pengujian 1.3.0
+## Status pengujian 1.3.1
 
 | Bagian | Hasil |
 |---|---|
 | Engine, data, simulasi perilaku | 89 tes lulus |
-| Antarmuka lengkap di Chromium | 22 tes lulus, 60 FPS aktif dan 15 FPS saat tidur |
+| Antarmuka lengkap di Chromium | 23 tes lulus, 60 FPS aktif dan 15 FPS saat tidur |
 | Shell Rust | 10 tes lulus; overlay, seret, panel, dan hook dicoba di Linux |
 | Pemasang dan hook Windows | Dicoba di Wine (pasang, hook, copot) |
 | Deteksi Claude di Windows | Dicoba di Wine dengan jendela tiruan; belum dengan Claude asli |
